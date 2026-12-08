@@ -1,59 +1,69 @@
 import type { IGAccount } from "./types";
 
-function normalizeUsername(value: string): string {
+export function normalizeUsername(value: string): string {
   return value.trim().replace(/^@/, "").toLowerCase();
 }
 
-function parseStringListDataItem(item: any): IGAccount | null {
+function fromStringListItem(item: any): IGAccount | null {
   const data = item?.string_list_data?.[0];
-
-  if (!data?.value) return null;
-
+  const value = data?.value || item?.title;
+  if (!value) return null;
+  const username = normalizeUsername(value);
   return {
-    username: normalizeUsername(data.value),
-    href: data.href || `https://www.instagram.com/${normalizeUsername(data.value)}/`,
-    timestamp: data.timestamp,
+    username,
+    href: data?.href || `https://www.instagram.com/${username}/`,
+    timestamp: data?.timestamp,
   };
 }
 
-export function parseFollowersJson(json: any): IGAccount[] {
-  if (!Array.isArray(json)) {
-    throw new Error("Followers file should be an array. Expected followers_1.json.");
+function extractArray(json: any, keys: string[]): any[] | null {
+  if (Array.isArray(json)) return json;
+  for (const key of keys) {
+    if (Array.isArray(json?.[key])) return json[key];
   }
+  return null;
+}
 
-  return json
-    .map(parseStringListDataItem)
-    .filter(Boolean) as IGAccount[];
+export function parseFollowersJson(json: any): IGAccount[] {
+  const arr = extractArray(json, ["relationships_followers", "followers"]);
+  if (!arr) throw new Error("This does not look like a followers file. Expected followers_1.json.");
+  return arr.map(fromStringListItem).filter(Boolean) as IGAccount[];
 }
 
 export function parseFollowingJson(json: any): IGAccount[] {
-  const following = json?.relationships_following;
+  const arr = extractArray(json, ["relationships_following", "following"]);
+  if (!arr) throw new Error("This does not look like a following file. Expected following.json.");
+  return arr.map(fromStringListItem).filter(Boolean) as IGAccount[];
+}
 
-  if (!Array.isArray(following)) {
-    throw new Error("Following file should contain relationships_following. Expected following.json.");
-  }
-
-  return following
-    .map(parseStringListDataItem)
-    .filter(Boolean) as IGAccount[];
+export function detectFileKind(json: any): "followers" | "following" | "unknown" {
+  if (Array.isArray(json)) return "followers";
+  if (Array.isArray(json?.relationships_following) || Array.isArray(json?.following)) return "following";
+  if (Array.isArray(json?.relationships_followers) || Array.isArray(json?.followers)) return "followers";
+  return "unknown";
 }
 
 export async function readJsonFile(file: File): Promise<any> {
   const text = await file.text();
-  return JSON.parse(text);
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error(`${file.name} is not valid JSON. Re-download in JSON format, not HTML.`);
+  }
+}
+
+export function dedupe(accounts: IGAccount[]): IGAccount[] {
+  const map = new Map<string, IGAccount>();
+  for (const a of accounts) if (!map.has(a.username)) map.set(a.username, a);
+  return [...map.values()];
 }
 
 export function compareAccounts(followers: IGAccount[], following: IGAccount[]) {
-  const followerMap = new Map(followers.map((a) => [a.username, a]));
-  const followingMap = new Map(following.map((a) => [a.username, a]));
-
-  const nonfollowers = following.filter((account) => !followerMap.has(account.username));
-  const fans = followers.filter((account) => !followingMap.has(account.username));
-  const mutuals = following.filter((account) => followerMap.has(account.username));
-
+  const followerSet = new Set(followers.map((a) => a.username));
+  const followingSet = new Set(following.map((a) => a.username));
   return {
-    nonfollowers,
-    fans,
-    mutuals,
+    nonfollowers: following.filter((a) => !followerSet.has(a.username)),
+    fans: followers.filter((a) => !followingSet.has(a.username)),
+    mutuals: following.filter((a) => followerSet.has(a.username)),
   };
 }

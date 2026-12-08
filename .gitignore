@@ -7,18 +7,57 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencies & build output
 node_modules
 dist
 dist-ssr
+coverage
+.nyc_output
+.vite
+.turbo
+*.tsbuildinfo
 *.local
 
-# Editor directories and files
+# Environment & local HTTPS certs
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+.dev.vars
+
+# Private Instagram exports & UnMeower backups
+followers*.json
+following*.json
+unmeower-backup-*.json
+instagram-*.zip
+connections/
+followers_and_following/
+
+# Private notes, specs & build plans (keep local)
+UnMeower-v2-Frosted-Glass-PWA-Build.md
+
+# Agent / tooling state
+.freebuff/
+.oxlintcache
+.eslintcache
+
+# Editor & OS files
 .vscode/*
 !.vscode/extensions.json
 .idea
+.history/
 .DS_Store
+Thumbs.db
+Desktop.ini
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
+*~
+*.bak
+*.orig
+*.rej
+* - Copy.*
