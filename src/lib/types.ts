@@ -4,11 +4,20 @@ export type IGAccount = {
   timestamp?: number;
 };
 
-export type AccountStatus = "unknown" | "checked" | "queued" | "unfollowed" | "skipped";
+export type AccountProfile = {
+  id: string;
+  username: string;
+  createdAt: string;
+  // Locally stored profile photo (data URL), when the user has set one.
+  avatar?: string;
+};
+
+export type AccountStatus = "unknown" | "checked" | "queued" | "unfollowed" | "skipped" | "notfound";
 
 export type Tag = "friend" | "family" | "brand" | "creator" | "bot" | "dead" | "maybe" | "client";
 
 export type AccountDecision = {
+  accountId: string;
   username: string;
   status: AccountStatus;
   whitelisted: boolean;
@@ -23,6 +32,7 @@ export type AccountDecision = {
 
 export type Snapshot = {
   id: string;
+  accountId: string;
   importedAt: string;
   followers: IGAccount[];
   following: IGAccount[];
@@ -46,9 +56,7 @@ export type Settings = {
   dailyLimit: number;
   hourlyLimit: number;
   cooldownSeconds: number;
-  sessionSize: number;
   hideWhitelistedInLists: boolean;
-  autoQueueDeadAccounts: boolean;
   confirmBeforeUnfollow: boolean;
   theme: ThemeMode;
   pausedUntil?: string;
@@ -56,9 +64,10 @@ export type Settings = {
 
 export type ActionLog = {
   id: string;
+  accountId: string;
   at: string;
   username: string;
-  action: "unfollowed" | "queued" | "whitelisted" | "skipped" | "dead" | "import";
+  action: "unfollowed" | "queued" | "whitelisted" | "skipped" | "dead" | "notfound" | "import";
   meta?: string;
 };
 
@@ -66,9 +75,7 @@ export const DEFAULT_SETTINGS: Settings = {
   dailyLimit: 100,
   hourlyLimit: 20,
   cooldownSeconds: 45,
-  sessionSize: 20,
   hideWhitelistedInLists: true,
-  autoQueueDeadAccounts: false,
   confirmBeforeUnfollow: false,
   theme: "system",
 };

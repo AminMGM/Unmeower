@@ -9,7 +9,6 @@ export type RatePreset = {
   dailyLimit: number;
   hourlyLimit: number;
   cooldownSeconds: number;
-  sessionSize: number;
 };
 
 export const RATE_PRESETS: RatePreset[] = [
@@ -20,7 +19,6 @@ export const RATE_PRESETS: RatePreset[] = [
     dailyLimit: 30,
     hourlyLimit: 8,
     cooldownSeconds: 90,
-    sessionSize: 10,
   },
   {
     id: "established",
@@ -29,7 +27,6 @@ export const RATE_PRESETS: RatePreset[] = [
     dailyLimit: 100,
     hourlyLimit: 20,
     cooldownSeconds: 45,
-    sessionSize: 20,
   },
   {
     id: "mature",
@@ -38,7 +35,6 @@ export const RATE_PRESETS: RatePreset[] = [
     dailyLimit: 150,
     hourlyLimit: 30,
     cooldownSeconds: 30,
-    sessionSize: 25,
   },
 ];
 

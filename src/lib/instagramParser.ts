@@ -43,6 +43,33 @@ export function detectFileKind(json: any): "followers" | "following" | "unknown"
   return "unknown";
 }
 
+// personal_information.json carries the username of the account the export belongs to.
+function deepFindUsername(node: any, depth = 0): string | null {
+  if (!node || depth > 8) return null;
+  if (Array.isArray(node)) {
+    for (const item of node) {
+      const found = deepFindUsername(item, depth + 1);
+      if (found) return found;
+    }
+    return null;
+  }
+  if (typeof node === "object") {
+    const direct = node.Username?.value ?? node.username;
+    if (typeof direct === "string" && direct.trim()) return normalizeUsername(direct);
+    for (const value of Object.values(node)) {
+      const found = deepFindUsername(value, depth + 1);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+export function parsePersonalInformation(json: any): string | null {
+  if (!json || typeof json !== "object") return null;
+  if (!("profile_user" in json) && !("profile_information" in json) && !("string_map_data" in json)) return null;
+  return deepFindUsername(json);
+}
+
 export async function readJsonFile(file: File): Promise<any> {
   const text = await file.text();
   try {
